@@ -1,0 +1,59 @@
+name: spacewire
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: spacewire-xirang-bsv
+  display_name: ECSS SpaceWire Link Controller
+  summary: SpaceWire link FSM with flow-control token credits (0..56), N-Char/EOP framing, and optional Time-Code channel.
+  category: connectivity
+  subcategories:
+  - spacewire
+  - aerospace
+  ip_family: spacewire
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  fifoDepth:
+    type: int
+    default: 16
+    range: [8, 32]
+features:
+  timecode:
+    type: bool
+    default: true
+    desc: Enable 8-bit SpaceWire Time-Code broadcast and RX latch
+test:
+  unused:
+  - tx_data_wr
+  - tx_data_wr_val
+  - tx_tc_wr
+  - tx_tc_wr_val
+  extra:
+  - fifoDepth: 8
+    timecode: false
+  - fifoDepth: 32
+    timecode: true
+emit:
+- kind: bsv
+  package: Spacewire
+  module: mkSpacewire
+  config_type: SpacewireCfg
+  interface: SpacewireIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

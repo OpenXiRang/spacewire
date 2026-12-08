@@ -1,0 +1,41 @@
+ip: spacewire
+contract: { aw: 8, dw: 32 }
+base: 0x10036000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: Link control ([0] link_start, [1] autostart, [2] loopback, [3] irq_en)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: tx_data
+    offset: 0x04
+    desc: Transmit character ({eep[9], eop[8], byte[7:0]})
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: tx_tc
+    offset: 0x08
+    desc: Broadcast 8-bit Time-Code ({flags[7:6], tc[5:0]})
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: rx_data
+    offset: 0x0C
+    desc: Received character ({rx_valid[10], eep[9], eop[8], byte[7:0]})
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: rx_tc
+    offset: 0x10
+    desc: Last received Time-Code value
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sts
+    offset: 0x14
+    desc: Status ([2:0] link_st 0..5, [13:8] tx_credits 0..56, [15] rx_valid)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
