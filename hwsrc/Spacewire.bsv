@@ -3,6 +3,7 @@ package Spacewire;
 import ConfigReg::*;
 import RegIf::*;
 import SpacewireRegs::*;
+import SpwLink::*;
 
 typedef struct {
   Bool timecode;
@@ -41,7 +42,7 @@ module mkSpacewire#(SpacewireCfg cfg)(SpacewireIfc#(aw, dw, fifoDepth))
     r.version_in(32'h0001_0000);
     r.rx_data_in({ 21'b0, pack(rxValR), rxChrR });
     r.rx_tc_in(cfg.timecode ? zeroExtend(rxTcR) : 0);
-    r.sts_in({ 16'b0, pack(rxValR), 1'b0, credR, 5'b0, fsmR });
+    r.sts_in(spwPackSts(rxValR, credR, fsmR));
   endrule
 
   rule step_spw;
@@ -50,17 +51,16 @@ module mkSpacewire#(SpacewireCfg cfg)(SpacewireIfc#(aw, dw, fifoDepth))
       credR  <= 0;
       rxValR <= False;
     end else if (fsmR < 3'd5) begin
-      fsmR <= fsmR + 1;
-      if (fsmR == 3'd4) credR <= 6'd8; // initial FCT grants 8 credits
+      let st = spwStepFsm(fsmR);
+      fsmR <= tpl_1(st);
+      if (tpl_3(st)) credR <= tpl_2(st);
     end else begin
       if (txP[0]) begin
         txP[0] <= False;
         if (credR > 0 && r.ctrl[2] == 1'b1) begin
           rxChrR <= txV[0];
           rxValR <= True;
-          Bit#(6) afterSpend = credR - 1;
-          // Replenish bounded <= 56 upon loopback credit return
-          credR  <= (afterSpend + 6'd1 <= 6'd56) ? (afterSpend + 6'd1) : 6'd56;
+          credR  <= spwReplenishCred(credR);
         end
       end
       if (cfg.timecode && tcP[0]) begin

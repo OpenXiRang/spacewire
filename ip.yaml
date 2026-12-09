@@ -2,7 +2,9 @@ name: spacewire
 version: 0.1.0
 spec: '0.3'
 kind: ip
-lang: bsv
+lang:
+- bsv
+- bh
 identity:
   slug: spacewire-xirang-bsv
   display_name: ECSS SpaceWire Link Controller

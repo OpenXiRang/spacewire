@@ -1,0 +1,19 @@
+package SpwLink(
+  spwStepFsm,
+  spwReplenishCred,
+  spwPackSts
+) where
+
+spwStepFsm :: Bit 3 -> (Bit 3, Bit 6, Bool)
+spwStepFsm cur =
+  let nx :: Bit 3 = cur + 1
+  in if cur == 4 then (nx, 8, True) else (nx, 0, False)
+
+spwReplenishCred :: Bit 6 -> Bit 6
+spwReplenishCred cred =
+  let afterSpend :: Bit 6 = cred - 1
+  in if afterSpend + 1 <= 56 then afterSpend + 1 else 56
+
+spwPackSts :: Bool -> Bit 6 -> Bit 3 -> Bit 32
+spwPackSts rxVal cred fsm =
+  (0 :: Bit 16) ++ pack rxVal ++ (0 :: Bit 1) ++ cred ++ (0 :: Bit 5) ++ fsm
